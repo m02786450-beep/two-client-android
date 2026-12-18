@@ -17,7 +17,8 @@ jobs:
       - name: Generate project from gen.sh
         run: bash gen.sh
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --console=plain 2>&1 | grep -v '^[[:space:]]*at ' | grep -E '^e: |What went wrong|error|Error|FAILED|Could not|not found|BUILD' | head -n 40
+        run: |
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1 || (grep -v '^[[:space:]]*at ' build.log | grep -E '^e: |What went wrong|error|FAILED|Could not|not found' | head -n 40; exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: TWO-CLIENT-apk
